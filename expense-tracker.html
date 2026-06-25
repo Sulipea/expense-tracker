@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Spend — Personal Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+--bg:#0b0d10;
+--surface:#111418;
+--elevated:#171b21;
+--border:#252b34;
+--text:#f3f4f6;
+--text-secondary:#9ca3af;
+--success:#22c55e;
+--danger:#ef4444;
+--accent:#3b82f6;
+--accent-dim:rgba(59,130,246,0.15);
+--warn:#f59e0b;
+--warn-dim:rgba(245,158,11,0.12);
+--success-dim:rgba(34,197,94,0.12);
+--danger-dim:rgba(239,68,68,0.12);
+--radius:16px;
+--radius-sm:10px;
+--radius-xs:7px;
+--nav-h:72px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.5;overflow:hidden;}
+#app{height:100%;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;}
+/* Scrollable content */
+.page{display:none;flex:1;overflow-y:auto;padding:24px 18px calc(var(--nav-h) + 24px);-webkit-overflow-scrolling:touch;}
+.page.active{display:block;}
+/* Bottom Nav */
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--nav-h);background:rgba(17,20,24,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;padding:0 4px;z-index:100;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:all .18s ease;flex:1;min-width:0;}
+.nav-item svg{width:22px;height:22px;stroke:var(--text-secondary);transition:stroke .18s ease;}
+.nav-item span{font-size:10px;font-weight:500;color:var(--text-secondary);transition:color .18s ease;white-space:nowrap;}
+.nav-item.active svg{stroke:var(--accent);}
+.nav-item.active span{color:var(--accent);}
+/* Typography */
+.page-title{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px;}
+.page-sub{font-size:14px;color:var(--text-secondary);margin-bottom:24px;}
+h2{font-size:18px;font-weight:600;letter-spacing:-.3px;}
+h3{font-size:14px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;}
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:transform .15s ease,box-shadow .15s ease;}
+.card-sm{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;}
+/* Grids */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+/* Stat card */
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:6px;}
+.stat-label{font-size:11px;font-weight:500;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;}
+.stat-value{font-size:24px;font-weight:700;letter-spacing:-.5px;}
+.stat-sub{font-size:12px;color:var(--text-secondary);}
+.stat-accent{color:var(--accent);}
+.stat-danger{color:var(--danger);}
+.stat-success{color:var(--success);}
+.stat-warn{color:var(--warn);}
+/* Section spacing */
+.section{margin-bottom:28px;}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .15s ease;font-family:'Inter',sans-serif;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:active{background:#2563eb;}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-ghost:active{background:var(--elevated);}
+.btn-danger{background:var(--danger-dim);color:var(--danger);border:1px solid rgba(239,68,68,.2);}
+.btn-success{background:var(--success-dim);color:var(--success);}
+.btn-full{width:100%;}
+.btn-sm{padding:8px 14px;font-size:13px;}
+/* FAB */
+#fab{position:fixed;bottom:calc(var(--nav-h) + 16px);right:calc(50% - 215px + 16px);width:56px;height:56px;border-radius:28px;background:var(--accent);color:#fff;border:none;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 32px rgba(59,130,246,.35);transition:all .18s ease;z-index:99;}
+#fab:active{transform:scale(.93);}
+/* Inputs */
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.field input,.field textarea,.field select{width:100%;background:var(--elevated);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-size:15px;font-family:'Inter',sans-serif;outline:none;transition:border-color .15s ease;appearance:none;-webkit-appearance:none;}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);}
+.field textarea{resize:none;min-height:80px;}
+.field select option{background:var(--surface);}
+/* Chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{padding:8px 16px;border-radius:100px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);color:var(--text-secondary);background:transparent;transition:all .15s ease;font-family:'Inter',sans-serif;}
+.chip.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);}
+/* Stars */
+.stars{display:flex;gap:6px;}
+.star{font-size:24px;cursor:pointer;transition:transform .1s ease;opacity:.35;}
+.star.active{opacity:1;}
+.star:active{transform:scale(1.2);}
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.modal-backdrop.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:430px;max-height:92vh;overflow-y:auto;padding:24px 20px 40px;animation:slideUp .22s ease;}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px;}
+.modal-title{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:20px;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+/* Expense row */
+.expense-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s ease;}
+.expense-row:last-child{border-bottom:none;}
+.exp-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.exp-info{flex:1;min-width:0;}
+.exp-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.exp-meta{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+.exp-amount{font-size:15px;font-weight:700;flex-shrink:0;}
+.exp-amount.neg{color:var(--danger);}
+.exp-amount.pos{color:var(--success);}
+/* Loan row */
+.loan-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s ease;}
+.loan-row:active{border-color:var(--accent);}
+/* Badge */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:600;}
+.badge-success{background:var(--success-dim);color:var(--success);}
+.badge-danger{background:var(--danger-dim);color:var(--danger);}
+.badge-warn{background:var(--warn-dim);color:var(--warn);}
+.badge-blue{background:var(--accent-dim);color:var(--accent);}
+/* Divider */
+.divider{height:1px;background:var(--border);margin:20px 0;}
+/* Empty */
+.empty{text-align:center;padding:40px 20px;color:var(--text-secondary);}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.5;}
+.empty p{font-size:14px;}
+/* Progress bar */
+.progress{height:6px;background:var(--elevated);border-radius:3px;overflow:hidden;margin-top:8px;}
+.progress-fill{height:100%;border-radius:3px;transition:width .4s ease;}
+/* Toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle{width:44px;height:26px;border-radius:13px;background:var(--border);border:none;cursor:pointer;position:relative;transition:background .2s ease;flex-shrink:0;}
+.toggle.on{background:var(--accent);}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .2s ease;}
+.toggle.on::after{left:21px;}
+/* Review question */
+.review-q{background:var(--elevated);border-radius:var(--radius-sm);padding:16px;margin-bottom:12px;}
+.review-q p{font-size:13px;color:var(--text-secondary);margin-bottom:10px;}
+.review-q textarea{width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;padding:6px 0;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;outline:none;resize:none;}
+/* Chart bar */
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.bar-label{font-size:12px;color:var(--text-secondary);width:80px;text-align:right;flex-shrink:0;}
+.bar-track{flex:1;height:8px;background:var(--elevated);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;background:var(--accent);transition:width .5s ease;}
+.bar-val{font-size:12px;font-weight:600;width:52px;flex-shrink:0;text-align:right;}
+/* Subscriptions */
+.sub-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+.sub-row:last-child{border-bottom:none;}
+/* Settings list */
+.settings-item{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.settings-item:last-child{border-bottom:none;}
+.settings-item-label{font-size:15px;font-weight:500;}
+.settings-item-sub{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+.settings-chev{color:var(--text-secondary);}
+/* Tag list */
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--elevated);border:1px solid var(--border);border-radius:100px;padding:6px 12px;font-size:13px;margin:4px;}
+.tag-del{cursor:pointer;color:var(--danger);font-size:16px;line-height:1;}
+/* Animations */
+.fade-in{animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+/* Scrollbar */
+::-webkit-scrollbar{width:0;}
+/* Notification toast */
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--elevated);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 20px;font-size:14px;font-weight:500;z-index:999;transition:transform .2s ease;white-space:nowrap;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+/* Sub-modal backdrop (for nested modals) */
+.sub-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;display:none;align-items:flex-end;justify-content:center;}
+.sub-backdrop.open{display:flex;}
+.sub-modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:430px;max-height:85vh;overflow-y:auto;padding:24px 20px 40px;animation:slideUp .22s ease;}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Pages -->
+  <div class="page active" id="page-dashboard"></div>
+  <div class="page" id="page-expenses"></div>
+  <div class="page" id="page-loans"></div>
+  <div class="page" id="page-reviews"></div>
+  <div class="page" id="page-analytics"></div>
+  <div class="page" id="page-settings"></div>
+
+  <!-- Bottom Nav -->
+  <nav id="nav">
+    <div class="nav-item active" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" data-page="expenses">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      <span>Expenses</span>
+    </div>
+    <div class="nav-item" data-page="loans">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>Loans</span>
+    </div>
+    <div class="nav-item" data-page="reviews">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Reviews</span>
+    </div>
+    <div class="nav-item" data-page="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Analytics</span>
+    </div>
+    <div class="nav-item" data-page="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span>Settings</span>
+    </div>
+  </nav>
+
+  <!-- FAB -->
+  <button id="fab" onclick="openAddExpense()">+</button>
+</div>
+
+<!-- Add Expense Modal -->
+<div class="modal-backdrop" id="modal-add">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-add-title">New Expense</div>
+    <div class="field">
+      <label>Amount</label>
+      <input type="number" id="exp-amount" placeholder="0.00" step="0.01" min="0">
+    </div>
+    <div class="field">
+      <label>Title</label>
+      <input type="text" id="exp-title" placeholder="What did you buy?">
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <select id="exp-category"></select>
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="exp-date">
+    </div>
+    <div class="field">
+      <label>Type</label>
+      <div class="chips" id="exp-type-chips">
+        <button class="chip active" data-val="planned" onclick="selectChip(this,'exp-type-chips')">📋 Planned</button>
+        <button class="chip" data-val="impulse" onclick="selectChip(this,'exp-type-chips')">⚡ Impulse</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Worth It? (1–5)</label>
+      <div class="stars" id="exp-stars">
+        <span class="star active" data-v="1" onclick="setStars(1)">★</span>
+        <span class="star" data-v="2" onclick="setStars(2)">★</span>
+        <span class="star" data-v="3" onclick="setStars(3)">★</span>
+        <span class="star" data-v="4" onclick="setStars(4)">★</span>
+        <span class="star" data-v="5" onclick="setStars(5)">★</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Would Buy Again?</label>
+      <div class="chips" id="exp-wba-chips">
+        <button class="chip" data-val="yes" onclick="selectChip(this,'exp-wba-chips')">✓ Yes</button>
+        <button class="chip" data-val="maybe" onclick="selectChip(this,'exp-wba-chips')">~ Maybe</button>
+        <button class="chip" data-val="no" onclick="selectChip(this,'exp-wba-chips')">✕ No</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Notes (optional)</label>
+      <textarea id="exp-notes" placeholder="Any thoughts..."></textarea>
+    </div>
+    <div class="field">
+      <label>Purchase Reason (optional)</label>
+      <input type="text" id="exp-reason" placeholder="Why did you buy this?">
+    </div>
+    <div class="field" id="sub-toggle-field">
+      <label>Subscription?</label>
+      <div class="chips" id="exp-sub-chips">
+        <button class="chip active" data-val="no" onclick="selectChip(this,'exp-sub-chips');toggleSubFields()">No</button>
+        <button class="chip" data-val="yes" onclick="selectChip(this,'exp-sub-chips');toggleSubFields()">Yes</button>
+      </div>
+    </div>
+    <div id="sub-fields" style="display:none;">
+      <div class="field">
+        <label>Service Name</label>
+        <input type="text" id="sub-name" placeholder="Netflix, Spotify...">
+      </div>
+      <div class="field">
+        <label>Monthly Cost</label>
+        <input type="number" id="sub-cost" placeholder="0.00" step="0.01">
+      </div>
+      <div class="field">
+        <label>Renewal Date</label>
+        <input type="date" id="sub-renewal">
+      </div>
+    </div>
+    <input type="hidden" id="exp-edit-id">
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-add')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="saveExpense()">Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expense Detail Modal -->
+<div class="modal-backdrop" id="modal-detail">
+  <div class="modal" id="modal-detail-inner"></div>
+</div>
+
+<!-- Add Loan Modal -->
+<div class="modal-backdrop" id="modal-loan">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-loan-title">Add Loan</div>
+    <div class="field">
+      <label>Type</label>
+      <div class="chips" id="loan-type-chips">
+        <button class="chip active" data-val="lent" onclick="selectChip(this,'loan-type-chips')">💸 I Lent</button>
+        <button class="chip" data-val="borrowed" onclick="selectChip(this,'loan-type-chips')">🤝 I Borrowed</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Person Name</label>
+      <input type="text" id="loan-person" placeholder="Name">
+    </div>
+    <div class="field">
+      <label>Amount</label>
+      <input type="number" id="loan-amount" placeholder="0.00" step="0.01">
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="loan-date">
+    </div>
+    <div class="field">
+      <label>Due Date (optional)</label>
+      <input type="date" id="loan-due">
+    </div>
+    <div class="field">
+      <label>Reason</label>
+      <input type="text" id="loan-reason" placeholder="Why?">
+    </div>
+    <div class="field">
+      <label>Notes (optional)</label>
+      <textarea id="loan-notes" placeholder="Additional notes..."></textarea>
+    </div>
+    <input type="hidden" id="loan-edit-id">
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-loan')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="saveLoan()">Save Loan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sub-modal for settings editing -->
+<div class="sub-backdrop" id="sub-modal-wrap">
+  <div class="sub-modal" id="sub-modal-content"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── DATA LAYER ───
+const DB = {
+  get(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch{return def;}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v));}
+};
+
+let expenses = DB.get('expenses',[]);
+let loans = DB.get('loans',[]);
+let subscriptions = DB.get('subscriptions',[]);
+let weeklyReviews = DB.get('weeklyReviews',[]);
+let monthlyReviews = DB.get('monthlyReviews',[]);
+let categories = DB.get('categories',['Food','Drinks','Transport','Shopping','Entertainment','Gym','Technology','Education','Other']);
+let reviewQuestions = DB.get('reviewQs',{
+  weekly:['Best purchase this week?','Worst purchase this week?','Biggest waste?','Most valuable purchase?','What should I spend less on?','What should I spend more on?'],
+  monthly:['Biggest financial mistake?','Best purchase?','What can improve next month?','What spending category needs attention?']
+});
+
+function save(){
+  DB.set('expenses',expenses);
+  DB.set('loans',loans);
+  DB.set('subscriptions',subscriptions);
+  DB.set('weeklyReviews',weeklyReviews);
+  DB.set('monthlyReviews',monthlyReviews);
+  DB.set('categories',categories);
+  DB.set('reviewQs',reviewQuestions);
+}
+
+// ─── HELPERS ───
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function fmt(n){return'€'+Number(n).toFixed(2);}
+function today(){return new Date().toISOString().slice(0,10);}
+function thisMonth(){return today().slice(0,7);}
+function thisWeekStart(){
+  const d=new Date();const day=d.getDay()||7;d.setDate(d.getDate()-day+1);
+  return d.toISOString().slice(0,10);
+}
+function daysUntil(dateStr){
+  if(!dateStr)return null;
+  const diff=new Date(dateStr)-new Date(today());
+  return Math.ceil(diff/(1000*60*60*24));
+}
+function catIcon(c){
+  const m={Food:'🍔',Drinks:'🥤',Transport:'🚗',Shopping:'🛍️',Entertainment:'🎬',Gym:'💪',Technology:'💻',Education:'📚',Other:'📦'};
+  return m[c]||'💰';
+}
+function catColor(c){
+  const m={Food:'#f59e0b',Drinks:'#3b82f6',Transport:'#8b5cf6',Shopping:'#ec4899',Entertainment:'#14b8a6',Gym:'#22c55e',Technology:'#6366f1',Education:'#f97316',Other:'#9ca3af'};
+  return m[c]||'#9ca3af';
+}
+
+// ─── TOAST ───
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ─── NAVIGATION ───
+let currentPage='dashboard';
+document.querySelectorAll('.nav-item').forEach(el=>{
+  el.addEventListener('click',()=>{
+    const p=el.dataset.page;
+    document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+    document.getElementById('page-'+p).classList.add('active');
+    currentPage=p;
+    renderPage(p);
+  });
+});
+
+function renderPage(p){
+  if(p==='dashboard')renderDashboard();
+  else if(p==='expenses')renderExpenses();
+  else if(p==='loans')renderLoans();
+  else if(p==='reviews')renderReviews();
+  else if(p==='analytics')renderAnalytics();
+  else if(p==='settings')renderSettings();
+}
+
+// ─── MODAL ───
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-backdrop').forEach(el=>{
+  el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');});
+});
+
+// ─── CHIP HELPER ───
+function selectChip(btn,groupId){
+  document.querySelectorAll('#'+groupId+' .chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+}
+function getChipVal(groupId){
+  const a=document.querySelector('#'+groupId+' .chip.active');
+  return a?a.dataset.val:null;
+}
+
+// ─── STARS ───
+let currentStars=1;
+function setStars(n){
+  currentStars=n;
+  document.querySelectorAll('#exp-stars .star').forEach((s,i)=>{
+    s.classList.toggle('active',i<n);
+  });
+}
+
+function toggleSubFields(){
+  const v=getChipVal('exp-sub-chips');
+  document.getElementById('sub-fields').style.display=v==='yes'?'block':'none';
+}
+
+// ─── ADD EXPENSE ───
+function openAddExpense(editId){
+  populateCategorySelect();
+  const editEl=document.getElementById('exp-edit-id');
+  editEl.value=editId||'';
+  if(editId){
+    const ex=expenses.find(e=>e.id===editId);
+    if(!ex)return;
+    document.getElementById('modal-add-title').textContent='Edit Expense';
+    document.getElementById('exp-amount').value=ex.amount;
+    document.getElementById('exp-title').value=ex.title;
+    document.getElementById('exp-category').value=ex.category;
+    document.getElementById('exp-date').value=ex.date;
+    document.getElementById('exp-notes').value=ex.notes||'';
+    document.getElementById('exp-reason').value=ex.reason||'';
+    // chips
+    document.querySelectorAll('#exp-type-chips .chip').forEach(c=>c.classList.toggle('active',c.dataset.val===ex.type));
+    document.querySelectorAll('#exp-wba-chips .chip').forEach(c=>c.classList.toggle('active',c.dataset.val===ex.wouldBuyAgain));
+    document.querySelectorAll('#exp-sub-chips .chip').forEach(c=>c.classList.toggle('active',c.dataset.val===(ex.isSub?'yes':'no')));
+    setStars(ex.worthIt||1);
+    if(ex.isSub){
+      document.getElementById('sub-fields').style.display='block';
+      document.getElementById('sub-name').value=ex.subName||'';
+      document.getElementById('sub-cost').value=ex.subCost||'';
+      document.getElementById('sub-renewal').value=ex.subRenewal||'';
+    } else {
+      document.getElementById('sub-fields').style.display='none';
+    }
+  } else {
+    document.getElementById('modal-add-title').textContent='New Expense';
+    document.getElementById('exp-amount').value='';
+    document.getElementById('exp-title').value='';
+    document.getElementById('exp-date').value=today();
+    document.getElementById('exp-notes').value='';
+    document.getElementById('exp-reason').value='';
+    document.querySelectorAll('#exp-type-chips .chip').forEach((c,i)=>c.classList.toggle('active',i===0));
+    document.querySelectorAll('#exp-wba-chips .chip').forEach(c=>c.classList.remove('active'));
+    document.querySelectorAll('#exp-sub-chips .chip').forEach((c,i)=>c.classList.toggle('active',i===0));
+    document.getElementById('sub-fields').style.display='none';
+    setStars(1);
+  }
+  openModal('modal-add');
+}
+
+function populateCategorySelect(){
+  const sel=document.getElementById('exp-category');
+  sel.innerHTML=categories.map(c=>`<option value="${c}">${catIcon(c)} ${c}</option>`).join('');
+}
+
+function saveExpense(){
+  const amount=parseFloat(document.getElementById('exp-amount').value);
+  const title=document.getElementById('exp-title').value.trim();
+  if(!amount||!title){toast('Fill in amount and title');return;}
+  const isSub=getChipVal('exp-sub-chips')==='yes';
+  const ex={
+    id:document.getElementById('exp-edit-id').value||uid(),
+    amount,title,
+    category:document.getElementById('exp-category').value,
+    date:document.getElementById('exp-date').value||today(),
+    type:getChipVal('exp-type-chips')||'planned',
+    worthIt:currentStars,
+    wouldBuyAgain:getChipVal('exp-wba-chips')||'',
+    notes:document.getElementById('exp-notes').value.trim(),
+    reason:document.getElementById('exp-reason').value.trim(),
+    isSub,
+    subName:isSub?document.getElementById('sub-name').value.trim():'',
+    subCost:isSub?parseFloat(document.getElementById('sub-cost').value)||0:0,
+    subRenewal:isSub?document.getElementById('sub-renewal').value:'',
+    created:Date.now()
+  };
+  const editId=document.getElementById('exp-edit-id').value;
+  if(editId){
+    const idx=expenses.findIndex(e=>e.id===editId);
+    if(idx>-1)expenses[idx]=ex;
+  } else {
+    expenses.unshift(ex);
+  }
+  // Sync subscription
+  if(isSub){
+    const si=subscriptions.findIndex(s=>s.expenseId===ex.id);
+    const sub={id:uid(),expenseId:ex.id,name:ex.subName||ex.title,cost:ex.subCost,renewal:ex.subRenewal};
+    if(si>-1)subscriptions[si]=sub;else subscriptions.push(sub);
+  }
+  save();
+  closeModal('modal-add');
+  toast('Expense saved ✓');
+  renderPage(currentPage);
+}
+
+// ─── EXPENSE DETAIL ───
+function openExpenseDetail(id){
+  const ex=expenses.find(e=>e.id===id);
+  if(!ex)return;
+  const stars='★'.repeat(ex.worthIt)+'☆'.repeat(5-ex.worthIt);
+  const wbaColor={yes:'var(--success)',maybe:'var(--warn)',no:'var(--danger)'}[ex.wouldBuyAgain]||'var(--text-secondary)';
+  document.getElementById('modal-detail-inner').innerHTML=`
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div class="modal-title" style="margin-bottom:0">${ex.title}</div>
+      <button class="btn btn-ghost btn-sm" onclick="editExpense('${ex.id}')">Edit</button>
+    </div>
+    <div style="font-size:36px;font-weight:800;letter-spacing:-1px;margin-bottom:20px;">${fmt(ex.amount)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+      <div class="card-sm">
+        <div class="stat-label">Category</div>
+        <div style="margin-top:6px;font-weight:600;">${catIcon(ex.category)} ${ex.category}</div>
+      </div>
+      <div class="card-sm">
+        <div class="stat-label">Date</div>
+        <div style="margin-top:6px;font-weight:600;">${ex.date}</div>
+      </div>
+      <div class="card-sm">
+        <div class="stat-label">Type</div>
+        <div style="margin-top:6px;"><span class="badge ${ex.type==='impulse'?'badge-warn':'badge-blue'}">${ex.type==='impulse'?'⚡ Impulse':'📋 Planned'}</span></div>
+      </div>
+      <div class="card-sm">
+        <div class="stat-label">Worth It</div>
+        <div style="margin-top:6px;font-size:18px;color:var(--warn);">${stars}</div>
+      </div>
+    </div>
+    ${ex.wouldBuyAgain?`<div class="card-sm" style="margin-bottom:12px;"><div class="stat-label">Would Buy Again</div><div style="margin-top:6px;font-weight:600;color:${wbaColor};">${ex.wouldBuyAgain.charAt(0).toUpperCase()+ex.wouldBuyAgain.slice(1)}</div></div>`:''}
+    ${ex.reason?`<div class="card-sm" style="margin-bottom:12px;"><div class="stat-label">Purchase Reason</div><div style="margin-top:6px;">${ex.reason}</div></div>`:''}
+    ${ex.notes?`<div class="card-sm" style="margin-bottom:12px;"><div class="stat-label">Notes</div><div style="margin-top:6px;color:var(--text-secondary);">${ex.notes}</div></div>`:''}
+    ${ex.isSub?`<div class="card-sm" style="margin-bottom:12px;background:var(--accent-dim);border-color:var(--accent);"><div class="stat-label">Subscription</div><div style="margin-top:6px;font-weight:600;">${ex.subName} — ${fmt(ex.subCost)}/mo</div><div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Renews ${ex.subRenewal||'N/A'}</div></div>`:''}
+    <button class="btn btn-danger btn-full" style="margin-top:12px;" onclick="deleteExpense('${ex.id}')">Delete Expense</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:10px;" onclick="closeModal('modal-detail')">Close</button>
+  `;
+  openModal('modal-detail');
+}
+
+function editExpense(id){
+  closeModal('modal-detail');
+  setTimeout(()=>openAddExpense(id),200);
+}
+
+function deleteExpense(id){
+  if(!confirm('Delete this expense?'))return;
+  expenses=expenses.filter(e=>e.id!==id);
+  subscriptions=subscriptions.filter(s=>s.expenseId!==id);
+  save();
+  closeModal('modal-detail');
+  toast('Expense deleted');
+  renderPage(currentPage);
+}
+
+// ─── DASHBOARD ───
+function renderDashboard(){
+  const now=new Date();
+  const monthStr=thisMonth();
+  const weekStart=thisWeekStart();
+  const monthExp=expenses.filter(e=>e.date.startsWith(monthStr));
+  const weekExp=expenses.filter(e=>e.date>=weekStart);
+  const monthTotal=monthExp.reduce((a,e)=>a+e.amount,0);
+  const weekTotal=weekExp.reduce((a,e)=>a+e.amount,0);
+  const impulseTotal=monthExp.filter(e=>e.type==='impulse').reduce((a,e)=>a+e.amount,0);
+  const activeLent=loans.filter(l=>l.type==='lent'&&l.status==='active');
+  const activeBorrowed=loans.filter(l=>l.type==='borrowed'&&l.status==='active');
+  const totalLent=activeLent.reduce((a,l)=>a+l.amount,0);
+  const totalBorrowed=activeBorrowed.reduce((a,l)=>a+l.amount,0);
+  const subTotal=subscriptions.reduce((a,s)=>a+(s.cost||0),0);
+  const recent=expenses.slice(0,5);
+  const upcomingLoans=loans.filter(l=>l.status==='active'&&l.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3);
+  const upcomingSubs=subscriptions.filter(s=>s.renewal).sort((a,b)=>a.renewal.localeCompare(b.renewal)).slice(0,3);
+
+  document.getElementById('page-dashboard').innerHTML=`
+    <div class="fade-in">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div>
+          <div class="page-title">Overview</div>
+          <div class="page-sub">${now.toLocaleDateString('en',{month:'long',year:'numeric'})}</div>
+        </div>
+        <div style="width:40px;height:40px;border-radius:20px;background:var(--accent-dim);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;">💰</div>
+      </div>
+
+      <div class="section">
+        <div class="grid-2">
+          <div class="stat-card">
+            <div class="stat-label">This Month</div>
+            <div class="stat-value stat-danger">${fmt(monthTotal)}</div>
+            <div class="stat-sub">${monthExp.length} expenses</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">This Week</div>
+            <div class="stat-value stat-accent">${fmt(weekTotal)}</div>
+            <div class="stat-sub">${weekExp.length} expenses</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Money Lent</div>
+            <div class="stat-value stat-success">${fmt(totalLent)}</div>
+            <div class="stat-sub">${activeLent.length} active</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Money Owed</div>
+            <div class="stat-value stat-warn">${fmt(totalBorrowed)}</div>
+            <div class="stat-sub">${activeBorrowed.length} active</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="grid-2">
+          <div class="stat-card" style="background:var(--warn-dim);border-color:rgba(245,158,11,.2);">
+            <div class="stat-label">Impulse Buys</div>
+            <div class="stat-value stat-warn">${fmt(impulseTotal)}</div>
+            <div class="stat-sub">${monthExp.filter(e=>e.type==='impulse').length} this month</div>
+          </div>
+          <div class="stat-card" style="background:var(--accent-dim);border-color:rgba(59,130,246,.2);">
+            <div class="stat-label">Subscriptions</div>
+            <div class="stat-value stat-accent">${fmt(subTotal)}</div>
+            <div class="stat-sub">${subscriptions.length} active /mo</div>
+          </div>
+        </div>
+      </div>
+
+      ${recent.length?`
+      <div class="section">
+        <h3>Recent Expenses</h3>
+        <div class="card" style="padding:4px 16px;">
+          ${recent.map(e=>`
+            <div class="expense-row" onclick="openExpenseDetail('${e.id}')">
+              <div class="exp-icon" style="background:${catColor(e.category)}22;">${catIcon(e.category)}</div>
+              <div class="exp-info">
+                <div class="exp-title">${e.title}</div>
+                <div class="exp-meta">${e.category} · ${e.date}</div>
+              </div>
+              <div class="exp-amount neg">${fmt(e.amount)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`:`
+      <div class="section">
+        <div class="empty"><div class="empty-icon">💸</div><p>No expenses yet.<br>Tap + to add your first.</p></div>
+      </div>`}
+
+      ${upcomingLoans.length?`
+      <div class="section">
+        <h3>Upcoming Loan Due Dates</h3>
+        <div class="card" style="padding:4px 16px;">
+          ${upcomingLoans.map(l=>{
+            const d=daysUntil(l.due);
+            return`<div class="sub-row">
+              <div>
+                <div style="font-weight:600;">${l.person}</div>
+                <div style="font-size:12px;color:var(--text-secondary);">${l.type==='lent'?'Owes you':'You owe'} · Due ${l.due}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:700;color:${l.type==='lent'?'var(--success)':'var(--danger)'};">${fmt(l.amount)}</div>
+                <div style="font-size:12px;color:${d<=3?'var(--danger)':'var(--text-secondary)'};">${d<=0?'Overdue':d+' days'}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`:''}
+
+      ${upcomingSubs.length?`
+      <div class="section">
+        <h3>Upcoming Renewals</h3>
+        <div class="card" style="padding:4px 16px;">
+          ${upcomingSubs.map(s=>{
+            const d=daysUntil(s.renewal);
+            return`<div class="sub-row">
+              <div>
+                <div style="font-weight:600;">${s.name}</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Renews ${s.renewal}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:700;color:var(--accent);">${fmt(s.cost)}</div>
+                <div style="font-size:12px;color:${d!==null&&d<=3?'var(--warn)':'var(--text-secondary)'};">${d===null?'—':d<=0?'Today':d+' days'}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`:''}
+    </div>
+  `;
+}
+
+// ─── EXPENSES PAGE ───
+let expFilter='all';
+let expSearch='';
+function renderExpenses(){
+  let filtered=expenses;
+  if(expFilter!=='all')filtered=filtered.filter(e=>e.category===expFilter);
+  if(expSearch)filtered=filtered.filter(e=>e.title.toLowerCase().includes(expSearch.toLowerCase()));
+
+  document.getElementById('page-expenses').innerHTML=`
+    <div class="fade-in">
+      <div class="page-title">Expenses</div>
+      <div class="page-sub">${expenses.length} total</div>
+      <div class="field" style="margin-bottom:14px;">
+        <input type="text" placeholder="🔍  Search expenses..." value="${expSearch}" oninput="expSearch=this.value;renderExpenses()" style="background:var(--surface);">
+      </div>
+      <div style="overflow-x:auto;white-space:nowrap;margin-bottom:20px;padding-bottom:4px;">
+        <div style="display:inline-flex;gap:8px;">
+          <button class="chip ${expFilter==='all'?'active':''}" onclick="expFilter='all';renderExpenses()">All</button>
+          ${categories.map(c=>`<button class="chip ${expFilter===c?'active':''}" onclick="expFilter='${c}';renderExpenses()">${catIcon(c)} ${c}</button>`).join('')}
+        </div>
+      </div>
+      ${filtered.length?`
+      <div class="card" style="padding:4px 16px;">
+        ${filtered.map(e=>`
+          <div class="expense-row" onclick="openExpenseDetail('${e.id}')">
+            <div class="exp-icon" style="background:${catColor(e.category)}22;">${catIcon(e.category)}</div>
+            <div class="exp-info">
+              <div class="exp-title">${e.title}</div>
+              <div class="exp-meta">${e.category} · ${e.date} · ${'★'.repeat(e.worthIt||0)}</div>
+            </div>
+            <div>
+              <div class="exp-amount neg">${fmt(e.amount)}</div>
+              ${e.type==='impulse'?`<div style="text-align:right;"><span class="badge badge-warn" style="font-size:10px;">⚡</span></div>`:''}
+            </div>
+          </div>
+        `).join('')}
+      </div>`:`<div class="empty"><div class="empty-icon">🔍</div><p>No expenses found.</p></div>`}
+    </div>
+  `;
+}
+
+// ─── LOANS PAGE ───
+let loanTab='owed-to-me';
+function renderLoans(){
+  const lent=loans.filter(l=>l.type==='lent');
+  const borrowed=loans.filter(l=>l.type==='borrowed');
+  const totalLent=lent.filter(l=>l.status==='active').reduce((a,l)=>a+l.amount,0);
+  const totalBorrowed=borrowed.filter(l=>l.status==='active').reduce((a,l)=>a+l.amount,0);
+  const overdue=loans.filter(l=>l.status==='active'&&l.due&&daysUntil(l.due)<0);
+
+  document.getElementById('page-loans').innerHTML=`
+    <div class="fade-in">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <div class="page-title">Loans</div>
+          <div class="page-sub">Track money flow</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openAddLoan()">+ Add</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="stat-card" style="background:var(--success-dim);border-color:rgba(34,197,94,.2);">
+          <div class="stat-label">Owed To Me</div>
+          <div class="stat-value stat-success">${fmt(totalLent)}</div>
+          <div class="stat-sub">${lent.filter(l=>l.status==='active').length} active</div>
+        </div>
+        <div class="stat-card" style="background:var(--danger-dim);border-color:rgba(239,68,68,.2);">
+          <div class="stat-label">I Owe</div>
+          <div class="stat-value stat-danger">${fmt(totalBorrowed)}</div>
+          <div class="stat-sub">${borrowed.filter(l=>l.status==='active').length} active</div>
+        </div>
+      </div>
+      ${overdue.length?`<div class="card-sm" style="background:var(--danger-dim);border-color:rgba(239,68,68,.2);margin-bottom:16px;display:flex;align-items:center;gap:12px;"><span style="font-size:20px;">⚠️</span><div><div style="font-weight:600;color:var(--danger);">${overdue.length} Overdue Loan${overdue.length>1?'s':''}</div><div style="font-size:12px;color:var(--text-secondary);">Needs attention</div></div></div>`:''}
+      <div style="display:flex;gap:10px;margin-bottom:20px;">
+        <button class="chip ${loanTab==='owed-to-me'?'active':''}" style="flex:1;text-align:center;" onclick="loanTab='owed-to-me';renderLoans()">Owed To Me</button>
+        <button class="chip ${loanTab==='i-owe'?'active':''}" style="flex:1;text-align:center;" onclick="loanTab='i-owe';renderLoans()">I Owe</button>
+        <button class="chip ${loanTab==='repaid'?'active':''}" style="flex:1;text-align:center;" onclick="loanTab='repaid';renderLoans()">Repaid</button>
+      </div>
+      ${renderLoanList()}
+    </div>
+  `;
+}
+function renderLoanList(){
+  let list;
+  if(loanTab==='owed-to-me')list=loans.filter(l=>l.type==='lent'&&l.status==='active');
+  else if(loanTab==='i-owe')list=loans.filter(l=>l.type==='borrowed'&&l.status==='active');
+  else list=loans.filter(l=>l.status==='repaid');
+  if(!list.length)return`<div class="empty"><div class="empty-icon">🤝</div><p>No loans here yet.</p></div>`;
+  return list.map(l=>{
+    const d=l.due?daysUntil(l.due):null;
+    const isOverdue=d!==null&&d<0;
+    const statusBadge=l.status==='repaid'?'<span class="badge badge-success">Repaid</span>':isOverdue?'<span class="badge badge-danger">Overdue</span>':'<span class="badge badge-blue">Active</span>';
+    return`<div class="loan-row" onclick="openLoanDetail('${l.id}')">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="font-weight:700;font-size:16px;">${l.person}</div>
+        <div style="font-size:20px;font-weight:800;color:${l.type==='lent'?'var(--success)':'var(--danger)'};">${fmt(l.amount)}</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:12px;color:var(--text-secondary);">${l.reason||''}${l.due?' · Due '+l.due:''}</div>
+        ${statusBadge}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openAddLoan(editId){
+  const editEl=document.getElementById('loan-edit-id');
+  editEl.value=editId||'';
+  if(editId){
+    const l=loans.find(x=>x.id===editId);
+    if(!l)return;
+    document.getElementById('modal-loan-title').textContent='Edit Loan';
+    document.querySelectorAll('#loan-type-chips .chip').forEach(c=>c.classList.toggle('active',c.dataset.val===l.type));
+    document.getElementById('loan-person').value=l.person;
+    document.getElementById('loan-amount').value=l.amount;
+    document.getElementById('loan-date').value=l.date;
+    document.getElementById('loan-due').value=l.due||'';
+    document.getElementById('loan-reason').value=l.reason||'';
+    document.getElementById('loan-notes').value=l.notes||'';
+  } else {
+    document.getElementById('modal-loan-title').textContent='Add Loan';
+    document.querySelectorAll('#loan-type-chips .chip').forEach((c,i)=>c.classList.toggle('active',i===0));
+    document.getElementById('loan-person').value='';
+    document.getElementById('loan-amount').value='';
+    document.getElementById('loan-date').value=today();
+    document.getElementById('loan-due').value='';
+    document.getElementById('loan-reason').value='';
+    document.getElementById('loan-notes').value='';
+  }
+  openModal('modal-loan');
+}
+
+function saveLoan(){
+  const person=document.getElementById('loan-person').value.trim();
+  const amount=parseFloat(document.getElementById('loan-amount').value);
+  if(!person||!amount){toast('Fill in person and amount');return;}
+  const editId=document.getElementById('loan-edit-id').value;
+  const l={
+    id:editId||uid(),
+    type:getChipVal('loan-type-chips')||'lent',
+    person,amount,
+    date:document.getElementById('loan-date').value||today(),
+    due:document.getElementById('loan-due').value,
+    reason:document.getElementById('loan-reason').value.trim(),
+    notes:document.getElementById('loan-notes').value.trim(),
+    status:'active',
+    created:Date.now()
+  };
+  if(editId){const idx=loans.findIndex(x=>x.id===editId);if(idx>-1){l.status=loans[idx].status;loans[idx]=l;}}
+  else loans.unshift(l);
+  save();closeModal('modal-loan');toast('Loan saved ✓');renderPage(currentPage);
+}
+
+function openLoanDetail(id){
+  const l=loans.find(x=>x.id===id);if(!l)return;
+  const d=l.due?daysUntil(l.due):null;
+  const isOverdue=d!==null&&d<0;
+  document.getElementById('modal-detail-inner').innerHTML=`
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div class="modal-title" style="margin-bottom:0;">${l.person}</div>
+      <button class="btn btn-ghost btn-sm" onclick="editLoan('${l.id}')">Edit</button>
+    </div>
+    <div style="font-size:36px;font-weight:800;letter-spacing:-1px;color:${l.type==='lent'?'var(--success)':'var(--danger)'};margin-bottom:20px;">${l.type==='lent'?'+':`-`}${fmt(l.amount)}</div>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sm"><div class="stat-label">Type</div><div style="margin-top:6px;font-weight:600;">${l.type==='lent'?'💸 I Lent':'🤝 I Borrowed'}</div></div>
+      <div class="card-sm"><div class="stat-label">Status</div><div style="margin-top:6px;"><span class="badge ${l.status==='repaid'?'badge-success':isOverdue?'badge-danger':'badge-blue'}">${l.status}</span></div></div>
+      <div class="card-sm"><div class="stat-label">Date</div><div style="margin-top:6px;font-weight:600;">${l.date}</div></div>
+      ${l.due?`<div class="card-sm"><div class="stat-label">Due</div><div style="margin-top:6px;font-weight:600;color:${isOverdue?'var(--danger)':'var(--text)'};">${l.due}</div></div>`:''}
+    </div>
+    ${l.reason?`<div class="card-sm" style="margin-bottom:12px;"><div class="stat-label">Reason</div><div style="margin-top:6px;">${l.reason}</div></div>`:''}
+    ${l.notes?`<div class="card-sm" style="margin-bottom:12px;"><div class="stat-label">Notes</div><div style="margin-top:6px;color:var(--text-secondary);">${l.notes}</div></div>`:''}
+    ${l.status==='active'?`<button class="btn btn-success btn-full" style="margin-top:8px;" onclick="markLoanRepaid('${l.id}')">✓ Mark as Repaid</button>`:''}
+    <button class="btn btn-danger btn-full" style="margin-top:10px;" onclick="deleteLoan('${l.id}')">Delete</button>
+    <button class="btn btn-ghost btn-full" style="margin-top:10px;" onclick="closeModal('modal-detail')">Close</button>
+  `;
+  openModal('modal-detail');
+}
+function editLoan(id){closeModal('modal-detail');setTimeout(()=>openAddLoan(id),200);}
+function markLoanRepaid(id){
+  const l=loans.find(x=>x.id===id);if(l)l.status='repaid';
+  save();closeModal('modal-detail');toast('Marked as repaid ✓');renderPage(currentPage);
+}
+function deleteLoan(id){
+  if(!confirm('Delete this loan?'))return;
+  loans=loans.filter(l=>l.id!==id);
+  save();closeModal('modal-detail');toast('Loan deleted');renderPage(currentPage);
+}
+
+// ─── REVIEWS PAGE ───
+let reviewMode='weekly';
+function renderReviews(){
+  const weekStart=thisWeekStart();
+  const weekEnd=today();
+  const monthStr=thisMonth();
+  const weekExp=expenses.filter(e=>e.date>=weekStart&&e.date<=weekEnd);
+  const monthExp=expenses.filter(e=>e.date.startsWith(monthStr));
+
+  document.getElementById('page-reviews').innerHTML=`
+    <div class="fade-in">
+      <div class="page-title">Reviews</div>
+      <div class="page-sub">Reflect on your spending</div>
+      <div style="display:flex;gap:10px;margin-bottom:24px;">
+        <button class="chip ${reviewMode==='weekly'?'active':''}" style="flex:1;text-align:center;" onclick="reviewMode='weekly';renderReviews()">Weekly</button>
+        <button class="chip ${reviewMode==='monthly'?'active':''}" style="flex:1;text-align:center;" onclick="reviewMode='monthly';renderReviews()">Monthly</button>
+        <button class="chip ${reviewMode==='history'?'active':''}" style="flex:1;text-align:center;" onclick="reviewMode='history';renderReviews()">History</button>
+      </div>
+      ${reviewMode==='weekly'?renderWeeklyReviewForm(weekExp,weekStart):reviewMode==='monthly'?renderMonthlyReviewForm(monthExp,monthStr):renderReviewHistory()}
+    </div>
+  `;
+}
+function renderWeeklyReviewForm(weekExp,weekStart){
+  const existing=weeklyReviews.find(r=>r.weekStart===weekStart)||{answers:{}};
+  const total=weekExp.reduce((a,e)=>a+e.amount,0);
+  const impulse=weekExp.filter(e=>e.type==='impulse');
+  return`
+    <div class="section">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">Week of ${weekStart}</div>
+        <div style="font-size:28px;font-weight:800;color:var(--danger);">${fmt(total)}</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${weekExp.length} expenses · ${impulse.length} impulse</div>
+      </div>
+      ${reviewQuestions.weekly.map((q,i)=>`
+        <div class="review-q">
+          <p>${q}</p>
+          <textarea rows="2" placeholder="Your thoughts..." id="wrq-${i}">${existing.answers[i]||''}</textarea>
+        </div>
+      `).join('')}
+      <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="saveWeeklyReview('${weekStart}')">Save Review</button>
+    </div>
+  `;
+}
+function renderMonthlyReviewForm(monthExp,monthStr){
+  const existing=monthlyReviews.find(r=>r.month===monthStr)||{answers:{}};
+  const total=monthExp.reduce((a,e)=>a+e.amount,0);
+  const avgWorthIt=monthExp.length?monthExp.reduce((a,e)=>a+(e.worthIt||0),0)/monthExp.length:0;
+  const impulseTotal=monthExp.filter(e=>e.type==='impulse').reduce((a,e)=>a+e.amount,0);
+  const wbaYes=monthExp.filter(e=>e.wouldBuyAgain==='yes').length;
+  return`
+    <div class="section">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">${monthStr}</div>
+        <div style="font-size:28px;font-weight:800;color:var(--danger);">${fmt(total)}</div>
+        <div class="grid-2" style="margin-top:14px;">
+          <div><div class="stat-label">Avg Worth It</div><div style="font-size:18px;font-weight:700;color:var(--warn);">${avgWorthIt.toFixed(1)} ★</div></div>
+          <div><div class="stat-label">Impulse Total</div><div style="font-size:18px;font-weight:700;color:var(--warn);">${fmt(impulseTotal)}</div></div>
+          <div><div class="stat-label">Would Buy Again</div><div style="font-size:18px;font-weight:700;color:var(--success);">${wbaYes}</div></div>
+          <div><div class="stat-label">Total Expenses</div><div style="font-size:18px;font-weight:700;">${monthExp.length}</div></div>
+        </div>
+      </div>
+      ${reviewQuestions.monthly.map((q,i)=>`
+        <div class="review-q">
+          <p>${q}</p>
+          <textarea rows="2" placeholder="Your thoughts..." id="mrq-${i}">${existing.answers[i]||''}</textarea>
+        </div>
+      `).join('')}
+      <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="saveMonthlyReview('${monthStr}')">Save Review</button>
+    </div>
+  `;
+}
+function renderReviewHistory(){
+  const all=[...weeklyReviews.map(r=>({...r,kind:'weekly'})),...monthlyReviews.map(r=>({...r,kind:'monthly'}))];
+  all.sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
+  if(!all.length)return`<div class="empty"><div class="empty-icon">📓</div><p>No reviews saved yet.</p></div>`;
+  return all.map(r=>`
+    <div class="card" style="margin-bottom:12px;cursor:pointer;" onclick="showReviewDetail('${r.kind}','${r.weekStart||r.month}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="badge ${r.kind==='weekly'?'badge-blue':'badge-success'}">${r.kind}</span>
+        <span style="font-size:12px;color:var(--text-secondary);">${r.weekStart||r.month}</span>
+      </div>
+      <div style="font-size:14px;color:var(--text-secondary);">${Object.values(r.answers).filter(Boolean).length} answers recorded</div>
+    </div>
+  `).join('');
+}
+function saveWeeklyReview(weekStart){
+  const answers={};
+  reviewQuestions.weekly.forEach((q,i)=>{
+    const el=document.getElementById('wrq-'+i);
+    if(el)answers[i]=el.value.trim();
+  });
+  const idx=weeklyReviews.findIndex(r=>r.weekStart===weekStart);
+  const rev={weekStart,answers,savedAt:Date.now()};
+  if(idx>-1)weeklyReviews[idx]=rev;else weeklyReviews.push(rev);
+  save();toast('Weekly review saved ✓');renderPage(currentPage);
+}
+function saveMonthlyReview(month){
+  const answers={};
+  reviewQuestions.monthly.forEach((q,i)=>{
+    const el=document.getElementById('mrq-'+i);
+    if(el)answers[i]=el.value.trim();
+  });
+  const idx=monthlyReviews.findIndex(r=>r.month===month);
+  const rev={month,answers,savedAt:Date.now()};
+  if(idx>-1)monthlyReviews[idx]=rev;else monthlyReviews.push(rev);
+  save();toast('Monthly review saved ✓');renderPage(currentPage);
+}
+function showReviewDetail(kind,key){
+  const r=kind==='weekly'?weeklyReviews.find(x=>x.weekStart===key):monthlyReviews.find(x=>x.month===key);
+  if(!r)return;
+  const qs=kind==='weekly'?reviewQuestions.weekly:reviewQuestions.monthly;
+  document.getElementById('modal-detail-inner').innerHTML=`
+    <div class="modal-handle"></div>
+    <div class="modal-title">${kind==='weekly'?'Weekly':'Monthly'} Review</div>
+    <div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">${r.weekStart||r.month}</div>
+    ${qs.map((q,i)=>`
+      <div class="review-q" style="margin-bottom:12px;">
+        <p style="font-weight:600;color:var(--text);">${q}</p>
+        <div style="color:var(--text-secondary);font-size:14px;margin-top:6px;">${r.answers[i]||'<em>No answer</em>'}</div>
+      </div>
+    `).join('')}
+    <button class="btn btn-ghost btn-full" style="margin-top:12px;" onclick="closeModal('modal-detail')">Close</button>
+  `;
+  openModal('modal-detail');
+}
+
+// ─── ANALYTICS PAGE ───
+function renderAnalytics(){
+  const monthStr=thisMonth();
+  const monthExp=expenses.filter(e=>e.date.startsWith(monthStr));
+  const allCats={};
+  expenses.forEach(e=>{allCats[e.category]=(allCats[e.category]||0)+e.amount;});
+  const sortedCats=Object.entries(allCats).sort((a,b)=>b[1]-a[1]);
+  const maxCat=sortedCats[0]?sortedCats[0][1]:1;
+
+  // Monthly spending (last 6 months)
+  const months=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date();d.setMonth(d.getMonth()-i);
+    const m=d.toISOString().slice(0,7);
+    const total=expenses.filter(e=>e.date.startsWith(m)).reduce((a,e)=>a+e.amount,0);
+    months.push({m:m.slice(5),total});
+  }
+  const maxMonth=Math.max(...months.map(x=>x.total),1);
+
+  const impulseTotal=expenses.filter(e=>e.type==='impulse').reduce((a,e)=>a+e.amount,0);
+  const plannedTotal=expenses.filter(e=>e.type==='planned').reduce((a,e)=>a+e.amount,0);
+  const allTotal=impulseTotal+plannedTotal||1;
+  const wbaYes=expenses.filter(e=>e.wouldBuyAgain==='yes').length;
+  const wbaMaybe=expenses.filter(e=>e.wouldBuyAgain==='maybe').length;
+  const wbaNo=expenses.filter(e=>e.wouldBuyAgain==='no').length;
+  const wbaTotal=wbaYes+wbaMaybe+wbaNo||1;
+  const avgWorthIt=expenses.length?expenses.reduce((a,e)=>a+(e.worthIt||0),0)/expenses.length:0;
+  const subTotal=subscriptions.reduce((a,s)=>a+(s.cost||0),0);
+  const totalLent=loans.filter(l=>l.type==='lent'&&l.status==='active').reduce((a,l)=>a+l.amount,0);
+  const totalOwed=loans.filter(l=>l.type==='borrowed'&&l.status==='active').reduce((a,l)=>a+l.amount,0);
+
+  document.getElementById('page-analytics').innerHTML=`
+    <div class="fade-in">
+      <div class="page-title">Analytics</div>
+      <div class="page-sub">Your spending picture</div>
+
+      <div class="section">
+        <h3>Monthly Spending</h3>
+        <div class="card">
+          ${months.map(m=>`
+            <div class="bar-row">
+              <div class="bar-label">${m.m}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(m.total/maxMonth*100).toFixed(1)}%;background:var(--accent);"></div></div>
+              <div class="bar-val">${fmt(m.total)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Category Breakdown</h3>
+        <div class="card">
+          ${sortedCats.length?sortedCats.map(([c,v])=>`
+            <div class="bar-row">
+              <div class="bar-label" style="font-size:11px;">${catIcon(c)} ${c}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(v/maxCat*100).toFixed(1)}%;background:${catColor(c)};"></div></div>
+              <div class="bar-val">${fmt(v)}</div>
+            </div>
+          `).join(''):`<div style="color:var(--text-secondary);font-size:14px;">No data yet.</div>`}
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="grid-2">
+          <div class="stat-card">
+            <div class="stat-label">Impulse %</div>
+            <div class="stat-value stat-warn">${((impulseTotal/allTotal)*100).toFixed(0)}%</div>
+            <div class="stat-sub">${fmt(impulseTotal)} impulse</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Planned %</div>
+            <div class="stat-value stat-success">${((plannedTotal/allTotal)*100).toFixed(0)}%</div>
+            <div class="stat-sub">${fmt(plannedTotal)} planned</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Worth It Ratings</h3>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+            <div style="font-size:42px;font-weight:800;color:var(--warn);">${avgWorthIt.toFixed(1)}</div>
+            <div>
+              <div style="font-size:22px;color:var(--warn);">${'★'.repeat(Math.round(avgWorthIt))+'☆'.repeat(5-Math.round(avgWorthIt))}</div>
+              <div style="font-size:12px;color:var(--text-secondary);">Average across ${expenses.length} expenses</div>
+            </div>
+          </div>
+          ${[5,4,3,2,1].map(s=>{
+            const cnt=expenses.filter(e=>e.worthIt===s).length;
+            return`<div class="bar-row">
+              <div class="bar-label">${'★'.repeat(s)}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${expenses.length?cnt/expenses.length*100:0}%;background:var(--warn);"></div></div>
+              <div class="bar-val">${cnt}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Would Buy Again</h3>
+        <div class="card">
+          <div class="bar-row"><div class="bar-label">Yes</div><div class="bar-track"><div class="bar-fill" style="width:${wbaYes/wbaTotal*100}%;background:var(--success);"></div></div><div class="bar-val">${wbaYes}</div></div>
+          <div class="bar-row"><div class="bar-label">Maybe</div><div class="bar-track"><div class="bar-fill" style="width:${wbaMaybe/wbaTotal*100}%;background:var(--warn);"></div></div><div class="bar-val">${wbaMaybe}</div></div>
+          <div class="bar-row"><div class="bar-label">No</div><div class="bar-track"><div class="bar-fill" style="width:${wbaNo/wbaTotal*100}%;background:var(--danger);"></div></div><div class="bar-val">${wbaNo}</div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="grid-2">
+          <div class="stat-card" style="background:var(--accent-dim);border-color:rgba(59,130,246,.2);">
+            <div class="stat-label">Subscriptions</div>
+            <div class="stat-value stat-accent">${fmt(subTotal)}</div>
+            <div class="stat-sub">${subscriptions.length} services /mo</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Net Loans</div>
+            <div class="stat-value" style="color:${totalLent-totalOwed>=0?'var(--success)':'var(--danger)'};">${fmt(Math.abs(totalLent-totalOwed))}</div>
+            <div class="stat-sub">${totalLent-totalOwed>=0?'In your favor':'You owe more'}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ─── SETTINGS PAGE ───
+function renderSettings(){
+  document.getElementById('page-settings').innerHTML=`
+    <div class="fade-in">
+      <div class="page-title">Settings</div>
+      <div class="page-sub">Customize your experience</div>
+
+      <div class="section">
+        <h3>Categories</h3>
+        <div class="card" style="padding:8px 16px;">
+          ${categories.map((c,i)=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+              <span style="font-weight:500;">${catIcon(c)} ${c}</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-ghost btn-sm" onclick="editCategory(${i})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteCategory(${i})">✕</button>
+              </div>
+            </div>
+          `).join('')}
+          <div style="padding:12px 0;">
+            <button class="btn btn-primary btn-full" onclick="addCategory()">+ Add Category</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Weekly Review Questions</h3>
+        <div class="card" style="padding:8px 16px;">
+          ${reviewQuestions.weekly.map((q,i)=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:10px;">
+              <span style="font-size:13px;color:var(--text-secondary);flex:1;">${q}</span>
+              <div style="display:flex;gap:8px;flex-shrink:0;">
+                <button class="btn btn-ghost btn-sm" onclick="editReviewQ('weekly',${i})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteReviewQ('weekly',${i})">✕</button>
+              </div>
+            </div>
+          `).join('')}
+          <div style="padding:12px 0;">
+            <button class="btn btn-primary btn-full" onclick="addReviewQ('weekly')">+ Add Question</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Monthly Review Questions</h3>
+        <div class="card" style="padding:8px 16px;">
+          ${reviewQuestions.monthly.map((q,i)=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:10px;">
+              <span style="font-size:13px;color:var(--text-secondary);flex:1;">${q}</span>
+              <div style="display:flex;gap:8px;flex-shrink:0;">
+                <button class="btn btn-ghost btn-sm" onclick="editReviewQ('monthly',${i})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteReviewQ('monthly',${i})">✕</button>
+              </div>
+            </div>
+          `).join('')}
+          <div style="padding:12px 0;">
+            <button class="btn btn-primary btn-full" onclick="addReviewQ('monthly')">+ Add Question</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Subscriptions</h3>
+        <div class="card" style="padding:8px 16px;">
+          ${subscriptions.length?subscriptions.map(s=>`
+            <div class="sub-row">
+              <div>
+                <div style="font-weight:600;">${s.name}</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Renews ${s.renewal||'N/A'}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-weight:700;color:var(--accent);">${fmt(s.cost)}</span>
+                <button class="btn btn-danger btn-sm" onclick="deleteSub('${s.id}')">✕</button>
+              </div>
+            </div>
+          `).join(''):`<div style="padding:12px 0;color:var(--text-secondary);font-size:14px;">No subscriptions yet. Mark expenses as subscriptions to track them.</div>`}
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Data</h3>
+        <div class="card" style="padding:8px 16px;">
+          <div class="settings-item" onclick="exportData()">
+            <div><div class="settings-item-label">Export Data</div><div class="settings-item-sub">Download JSON backup</div></div>
+            <span class="settings-chev">→</span>
+          </div>
+          <div class="settings-item" onclick="clearAllData()">
+            <div><div class="settings-item-label" style="color:var(--danger);">Clear All Data</div><div class="settings-item-sub">Irreversible</div></div>
+            <span class="settings-chev" style="color:var(--danger);">→</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:20px 0;color:var(--text-secondary);font-size:12px;">Spend — Personal Finance v1.0</div>
+    </div>
+  `;
+}
+
+function openSubModal(html){
+  document.getElementById('sub-modal-content').innerHTML=html;
+  document.getElementById('sub-modal-wrap').classList.add('open');
+}
+function closeSubModal(){document.getElementById('sub-modal-wrap').classList.remove('open');}
+document.getElementById('sub-modal-wrap').addEventListener('click',e=>{if(e.target===document.getElementById('sub-modal-wrap'))closeSubModal();});
+
+function addCategory(){
+  openSubModal(`
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Category</div>
+    <div class="field"><label>Name</label><input type="text" id="new-cat" placeholder="Category name" autofocus></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeSubModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="confirmAddCategory()">Add</button>
+    </div>
+  `);
+}
+function confirmAddCategory(){
+  const v=document.getElementById('new-cat').value.trim();
+  if(!v)return;
+  categories.push(v);save();closeSubModal();toast('Category added');renderSettings();
+}
+function editCategory(i){
+  openSubModal(`
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Category</div>
+    <div class="field"><label>Name</label><input type="text" id="edit-cat" value="${categories[i]}" autofocus></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeSubModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="confirmEditCategory(${i})">Save</button>
+    </div>
+  `);
+}
+function confirmEditCategory(i){
+  const v=document.getElementById('edit-cat').value.trim();
+  if(!v)return;
+  categories[i]=v;save();closeSubModal();toast('Category updated');renderSettings();
+}
+function deleteCategory(i){
+  if(!confirm('Delete this category?'))return;
+  categories.splice(i,1);save();toast('Category deleted');renderSettings();
+}
+function addReviewQ(kind){
+  openSubModal(`
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Question</div>
+    <div class="field"><label>Question</label><textarea id="new-q" rows="3" placeholder="Your question..." autofocus></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeSubModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="confirmAddQ('${kind}')">Add</button>
+    </div>
+  `);
+}
+function confirmAddQ(kind){
+  const v=document.getElementById('new-q').value.trim();
+  if(!v)return;
+  reviewQuestions[kind].push(v);save();closeSubModal();toast('Question added');renderSettings();
+}
+function editReviewQ(kind,i){
+  openSubModal(`
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Question</div>
+    <div class="field"><label>Question</label><textarea id="edit-q" rows="3" autofocus>${reviewQuestions[kind][i]}</textarea></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeSubModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="confirmEditQ('${kind}',${i})">Save</button>
+    </div>
+  `);
+}
+function confirmEditQ(kind,i){
+  const v=document.getElementById('edit-q').value.trim();
+  if(!v)return;
+  reviewQuestions[kind][i]=v;save();closeSubModal();toast('Question updated');renderSettings();
+}
+function deleteReviewQ(kind,i){
+  if(!confirm('Delete this question?'))return;
+  reviewQuestions[kind].splice(i,1);save();toast('Question deleted');renderSettings();
+}
+function deleteSub(id){
+  if(!confirm('Remove this subscription?'))return;
+  subscriptions=subscriptions.filter(s=>s.id!==id);save();toast('Subscription removed');renderSettings();
+}
+function exportData(){
+  const data={expenses,loans,subscriptions,weeklyReviews,monthlyReviews,categories,reviewQuestions};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='spend-backup.json';a.click();
+}
+function clearAllData(){
+  if(!confirm('This will permanently delete ALL your data. Are you sure?'))return;
+  if(!confirm('Really sure? This cannot be undone.'))return;
+  expenses=[];loans=[];subscriptions=[];weeklyReviews=[];monthlyReviews=[];
+  categories=['Food','Drinks','Transport','Shopping','Entertainment','Gym','Technology','Education','Other'];
+  reviewQuestions={weekly:['Best purchase this week?','Worst purchase this week?','Biggest waste?','Most valuable purchase?','What should I spend less on?','What should I spend more on?'],monthly:['Biggest financial mistake?','Best purchase?','What can improve next month?','What spending category needs attention?']};
+  save();toast('All data cleared');renderPage(currentPage);
+}
+
+// ─── INIT ───
+renderDashboard();
+</script>
+</body>
+</html>
